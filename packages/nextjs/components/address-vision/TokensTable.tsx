@@ -1,12 +1,6 @@
-interface Token {
-  name: string;
-  symbol: string;
-  balance: string;
-  decimals: number;
-  usd_value: number | null;
-}
+import { TokenBalance } from "~~/utils/scaffold-eth";
 
-export const TokensTable = ({ tokens }: { tokens: Token[] }) => {
+export const TokensTable = ({ tokens }: { tokens: TokenBalance[] }) => {
   const formatTokenBalance = (balance: string, decimals: number) => {
     const balanceBigInt = BigInt(balance);
     const divisor = BigInt(Math.pow(10, decimals));
