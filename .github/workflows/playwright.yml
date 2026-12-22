@@ -10,6 +10,10 @@ jobs:
     # Runner and Node are pinned: Playwright 1.55 cannot install browser deps on
     # ubuntu-latest (26.04) and hangs unpacking Chromium on Node 26 (lts/*).
     runs-on: ubuntu-24.04
+    env:
+      # Needed by both the build and `yarn start` (which runs the dev server);
+      # without it the app falls back to a key that rejects CI.
+      NEXT_PUBLIC_ALCHEMY_API_KEY: ${{ secrets.NEXT_PUBLIC_ALCHEMY_API_KEY }}
     defaults:
       run:
         working-directory: packages/nextjs
@@ -24,9 +28,6 @@ jobs:
         run: yarn playwright install --with-deps chromium firefox
       - name: Build Next.js app
         run: yarn build
-        env:
-          # Inlined at build time; without it the app falls back to a key that rejects CI.
-          NEXT_PUBLIC_ALCHEMY_API_KEY: ${{ secrets.NEXT_PUBLIC_ALCHEMY_API_KEY }}
       - name: Start Next.js app and run tests
         run: |
           yarn start & # Start in background
