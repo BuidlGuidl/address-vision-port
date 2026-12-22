@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: npm install -g yarn && yarn
       - name: Install Playwright Browsers
-        run: yarn playwright install --with-deps
+        run: yarn playwright install --with-deps chromium firefox
       - name: Build Next.js app
         run: yarn build
       - name: Start Next.js app and run tests
