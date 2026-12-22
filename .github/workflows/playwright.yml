@@ -24,6 +24,9 @@ jobs:
         run: yarn playwright install --with-deps chromium firefox
       - name: Build Next.js app
         run: yarn build
+        env:
+          # Inlined at build time; without it the app falls back to a key that rejects CI.
+          NEXT_PUBLIC_ALCHEMY_API_KEY: ${{ secrets.NEXT_PUBLIC_ALCHEMY_API_KEY }}
       - name: Start Next.js app and run tests
         run: |
           yarn start & # Start in background
