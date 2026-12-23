@@ -8,10 +8,9 @@ import { Chain, isAddress } from "viem";
 import { useAddressStore, useNetworkBalancesStore } from "~~/services/store/store";
 import {
   NETWORKS_EXTRA_DATA,
+  alchemyTokensFetcher,
   getBlockExplorerAddressLink,
-  getChainNameForMoralis,
   getChainNameForOpensea,
-  moralisFetcher,
   openseaNftFetcher,
 } from "~~/utils/scaffold-eth";
 
@@ -24,12 +23,8 @@ export const NetworkCard = ({ chain }: { chain: Chain }) => {
   const shouldFetch = address && isAddress(address);
 
   const { data: tokenBalancesData, error: tokenError } = useSWR(
-    shouldFetch
-      ? `https://deep-index.moralis.io/api/v2.2/wallets/${address}/tokens?chain=${getChainNameForMoralis(
-          chain.id,
-        )}&exclude_spam=true&exclude_unverified_contracts=true&exclude_native=false`
-      : null,
-    moralisFetcher,
+    shouldFetch ? [address, chain] : null,
+    alchemyTokensFetcher,
     {
       revalidateOnFocus: false,
       revalidateOnReconnect: false,
@@ -50,11 +45,8 @@ export const NetworkCard = ({ chain }: { chain: Chain }) => {
   );
 
   const setTokenBalances = () => {
-    if (tokenBalancesData?.result?.length > 0) {
-      const balance = tokenBalancesData.result.reduce(
-        (acc: any, token: any) => acc + (parseFloat(token.usd_value) || 0),
-        0,
-      );
+    if (tokenBalancesData?.result) {
+      const balance = tokenBalancesData.result.reduce((acc, token) => acc + (token.usd_value || 0), 0);
       setBalance(chain.name, balance, chain.id);
     }
   };
